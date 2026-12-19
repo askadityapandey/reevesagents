@@ -22,19 +22,23 @@ export function registerPeek(program: Command): void {
       const lines = opts.lines === undefined
         ? loadConfig().global.peek_lines
         : parseIntegerOption(opts.lines, '--lines', 1)
-      const agent = resolveAgent(id)
-      const text = peekAgent(agent.id, lines)
-      const output = opts.compact ? compactText(text) : text
-      if (opts.json) {
-        console.log(JSON.stringify({ agent_id: agent.id, lines: output ? output.split('\n') : [] }, null, 2))
-        return
-      }
-      // Checked before compacting: a pane of only borders compacts to '' but was read fine.
-      if (!text) {
-        console.error(`no output for agent ${agent.id}`)
+      try {
+        const agent = resolveAgent(id)
+        const text = peekAgent(agent.id, lines)
+        const output = opts.compact ? compactText(text) : text
+        if (opts.json) {
+          console.log(JSON.stringify({ agent_id: agent.id, lines: output ? output.split('\n') : [] }, null, 2))
+          return
+        }
+        // Checked before compacting: a pane of only borders compacts to '' but was read fine.
+        if (!text) {
+          throw new Error(`no output for agent ${agent.id}`)
+        }
+        console.log(output)
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err))
         process.exit(1)
       }
-      console.log(output)
     })
 }
 
@@ -91,10 +95,15 @@ export function registerKill(program: Command): void {
     .description('stop one agent')
     .option('-y, --yes', 'confirm stop')
     .action((id, opts) => {
-      requireDestructiveConfirmation(opts, 'stop agent')
-      const agent = resolveAgent(id)
-      const killed = killAgent(agent.id)
-      console.log(`stopped ${killed.id.slice(0, 8)}  ${killed.nickname}`)
+      try {
+        requireDestructiveConfirmation(opts, 'stop agent')
+        const agent = resolveAgent(id)
+        const killed = killAgent(agent.id)
+        console.log(`stopped ${killed.id.slice(0, 8)}  ${killed.nickname}`)
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err))
+        process.exit(1)
+      }
     })
 }
 
@@ -155,10 +164,15 @@ export function registerDelete(program: Command): void {
     .description('delete an ended agent')
     .option('-y, --yes', 'confirm delete')
     .action((id, opts) => {
-      requireDestructiveConfirmation(opts, 'delete agent')
-      const agent = resolveAgent(id)
-      const deleted = deleteAgent(agent.id)
-      console.log(`deleted ${deleted.id.slice(0, 8)}  ${deleted.nickname}`)
+      try {
+        requireDestructiveConfirmation(opts, 'delete agent')
+        const agent = resolveAgent(id)
+        const deleted = deleteAgent(agent.id)
+        console.log(`deleted ${deleted.id.slice(0, 8)}  ${deleted.nickname}`)
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err))
+        process.exit(1)
+      }
     })
 }
 

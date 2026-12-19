@@ -377,7 +377,12 @@ export function registerOpen(program: Command): void {
     .command('open <id>')
     .description('open a run tmux tab set or an agent window')
     .action((id) => {
-      openTarget(id)
+      try {
+        openTarget(id)
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err))
+        process.exit(1)
+      }
     })
 }
 
@@ -387,9 +392,14 @@ export function registerStop(program: Command): void {
     .description('stop one run')
     .option('-y, --yes', 'confirm stop')
     .action((id, opts) => {
-      requireDestructiveConfirmation(opts, 'stop run')
-      const run = resolveRun(id)
-      const stopped = stopRun(run.id)
-      console.log(`stopped ${stopped.id.slice(0, 8)}  ${stopped.name}`)
+      try {
+        requireDestructiveConfirmation(opts, 'stop run')
+        const run = resolveRun(id)
+        const stopped = stopRun(run.id)
+        console.log(`stopped ${stopped.id.slice(0, 8)}  ${stopped.name}`)
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err))
+        process.exit(1)
+      }
     })
 }
